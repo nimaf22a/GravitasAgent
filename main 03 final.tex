@@ -1,0 +1,143 @@
+\documentclass[10pt,paper=a4]{article}
+\usepackage{fvextra}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{geometry}
+\geometry{margin=1in}
+\usepackage{natbib}
+\usepackage{hyperref}
+
+\title{\textbf{Gravitas AI: A Modular Multi-Tool Agentic Framework for Computational Modeling of General Relativity Scenarios}}
+
+\author{
+    \textbf{Nima Eshaghi}\thanks{Corresponding author: \texttt{nimaeshaghi1980@gmail.com}} \\
+    Department of Physics, University of Tabriz, Tabriz, Iran \\
+    Independent Researcher, Tabriz, Iran
+}
+
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\noindent Gravitas AI is an open-source, modular multi-tool agentic framework designed to bridge the gap between natural-language descriptions of general relativity (GR) scenarios and rigorous numerical computations. While traditional physics software focuses on isolated simulation scripts, Gravitas AI introduces a structured agentic architecture that cleanly separates low-level deterministic physics engines from high-level reasoning workflows. By orchestrating tools for gravitational time dilation, Schwarzschild radius verification, circular orbit generation, and weak-field lensing, the framework provides an extensible, reproducible environment for computational astrophysics education, prototyping, and research.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Gravitation, black hole physics, gravitational lensing, numerical methods, scientific software, artificial intelligence, agent systems.
+
+---
+
+\section{Statement of Need}
+
+Understanding and modeling the physical phenomena predicted by general relativity (GR) remains a central challenge in modern astrophysics and scientific computing \citep{misner1973gravitation, carroll2004spacetime, hartle2003gravity}. Although theoretical foundations are well established \citep{einstein1915erklarung, schwarzschild1916gravitationsfeld}, performing calculations often requires specialized expertise and custom tools. While standalone numerical libraries exist, researchers and educators frequently lack a unified agentic framework that combines:
+\begin{enumerate}
+    \item \textbf{Natural-language task orchestration}, allowing complex physical scenarios to be parsed and evaluated dynamically.
+    \item \textbf{Strict separation of concerns} between deterministic calculation engines and reasoning skills, mitigating the hallucination and reliability vulnerabilities common in general-purpose AI systems.
+    \item \textbf{Built-in physical validation safeguards} that automatically catch non-physical inputs (such as event-horizon boundary violations or superluminal velocities) before execution.
+\end{enumerate}
+
+Gravitas AI directly addresses this need by providing a transparent, extensible agentic software package designed specifically for reliable computational physics modeling.
+
+\section{Software Architecture \& Design}
+
+To ensure high reproducibility, maintainability, and ease of extension, Gravitas AI adopts a strictly modular directory layout separating atomic computational modules from reasoning orchestration:
+
+\begin{verbatim}
+gravitas_ai/
+├── tools/
+│   ├── relativistic_math_tool.py
+│   ├── orbit_simulation_tool.py
+│   ├── lensing_calculator_tool.py
+│   ├── physics_validation_tool.py
+│   └── astrophysics_lookup_tool.py
+├── skills/
+|   +-- scenario_skill.py
+│   ├── computation_skill.py
+│   ├── orbit_analysis_skill.py
+│   └── explanation_skill.py
+└── main.py
+\end{verbatim}
+
+\subsection{Type Safety and Design Patterns}
+The codebase utilizes Python \texttt{dataclasses} and explicit type hints across all components. This guarantees predictable data flow between the reasoning layer and computational engines, preventing runtime type mismatches and facilitating straightforward API expansion for contributors.
+
+\subsection{Low-Level Physics Tools (\texttt{tools/})}
+
+\subsubsection{Relativistic Math Tool}
+The relativistic math tool computes gravitational time dilation in Schwarzschild spacetime using:
+\begin{equation}
+\gamma = \left(1 - \frac{2GM}{rc^2}\right)^{-1/2}
+\end{equation}
+where $G$ is the gravitational constant, $M$ the central mass, $r$ the radial coordinate, and $c$ the speed of light. It also computes the Schwarzschild radius:
+\begin{equation}
+R_s = \frac{2GM}{c^2}
+\end{equation}
+and enforces $r > R_s$ to avoid non-physical regimes.
+
+\subsubsection{Orbit Simulation Tool}
+The orbit simulation tool generates circular orbital trajectories using parametric equations:
+\begin{equation}
+x = r \cos\theta, \quad y = r \sin\theta
+\end{equation}
+for a set of evenly spaced angles $\theta$.
+
+\subsubsection{Lensing Calculator Tool}
+Weak-field gravitational lensing is computed using:
+\begin{equation}
+\alpha = \frac{4GM}{bc^2}
+\end{equation}
+where $b$ is the impact parameter, valid for light rays passing far from the event horizon \citep{dyson1920photographic, schneider1992gravitational}.
+
+\subsubsection{Physics Validation and Astrophysics Lookup Tools}
+The validation tool checks basic physical constraints ($r > R_s$, $v < c$), returning structured reports on parameter plausibility. An astrophysics search tool provides constants such as solar mass, Earth mass, and the mass of Sagittarius $A^*$ \citep{ghez2008measurement, gillessen2009monitoring}.
+
+\subsection{High-Level Reasoning Skills (\texttt{skills/})}
+Skills orchestrate individual tools into coherent scientific workflows—handling scenario construction, multi-scenario comparisons, and multi-layered explanation generation (intuitive, numerical, and technical) \citep{russell2021artificial, wooldridge2009introduction}.
+
+\section{Validation, Numerical Stability, and Error Analysis}
+
+To ensure scientific reliability, Gravitas AI incorporates rigorous error analysis and boundary safeguarding mechanisms:
+
+\begin{itemize}
+    \item \textbf{Event-Horizon Boundary Safeguards:} The physics validation engine actively enforces the condition $r > R_s$. Any query or simulation attempting to evaluate metrics at or within the event horizon ($r \le R_s$) triggers an immediate safety exception, preventing numerical divergence, complex number overflows, or non-physical results.
+    \item \textbf{Sub-Light Velocity Constraints:} Validates that simulated orbital and kinematic velocities strictly satisfy $v < c$.
+    \item \textbf{Analytical Benchmarking:} Agent outputs are continuously verified against closed-form analytical solutions. For instance, time dilation computations near Sagittarius $A^*$ ($M_{\text{Sgr A*}} = 8.544 \times 10^{36}\text{ kg}$ \citep{ghez2008measurement, gillessen2009monitoring}; $R_s \approx 1.267 \times 10^{10}\text{ m}$) at radii $3R_s$ and $10R_s$ maintain exact floating-point consistency with Equation 1:
+    \begin{align}
+    \gamma_{3R_s} &= 1.224745 \\
+    \gamma_{10R_s} &= 1.054093
+    \end{align}
+    These checks confirm that floating-point precision and stability are maintained throughout the agentic pipeline.
+\end{itemize}
+
+\section{Illustrative Computational Results}
+
+The runner framework successfully executes end-to-end demonstrations verifying core functionalities:
+\begin{enumerate}
+    \item \textbf{Sagittarius $A^*$ Time Dilation:} Validated relativistic time dilation under supermassive black hole parameters.
+    \item \textbf{Orbital Simulation:} Generated 180 coordinate points at $1\text{ AU}$ ($r = 1.5 \times 10^{11}\text{ m}$) with a $2^{\circ}$ angular resolution, producing clean circular trajectories suitable for downstream visualization tools.
+    \item \textbf{Gravitational Lensing:} Computed weak-field light deflection for a solar-mass lens at an impact parameter of $b = 1.0 \times 10^9\text{ m}$, yielding:
+    \begin{equation}
+    \alpha = 5.899 \times 10^{-6}\text{ rad}
+    \end{equation}
+    perfectly matching classical Eddington-era predictions \citep{dyson1920photographic}.
+\end{enumerate}
+
+\section{Conclusions \& Future Work}
+
+Gravitas AI demonstrates that agent-based architectures can be reliably harnessed for computational physics when paired with strict tool-skill separation and automated validation checks \citep{sandve2013ten, karpas2023explainable}. By targeting computational software venues, this work provides a robust framework for AI-assisted scientific software exploration. Future iterations will expand support for Kerr spacetime metrics, frame-dragging effects, and strong-field ray-tracing capabilities.
+
+\section*{Data and Software Availability}
+The Gravitas AI source code, modular tools, skill definitions, and demonstration notebooks are publicly available via GitHub and Kaggle repositories. Contributions, bug reports, and extensions are welcomed through the project repository.
+
+\section*{Acknowledgements}
+The author thanks the open-source scientific software community for providing tools and libraries that support computational astrophysics research. The author also acknowledges the assistance of AI-based language tools used solely to improve grammar, clarity, and readability during manuscript preparation.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
